@@ -83,7 +83,7 @@ public class BottledCloudModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			BlockEntityRenderers.register(blockEntityType, CloudRenderer::new);
+			event.enqueueWork(() -> BlockEntityRenderers.register(blockEntityType, CloudRenderer::new));
 		}
 
 		@LoadEvent

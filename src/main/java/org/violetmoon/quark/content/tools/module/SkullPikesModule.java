@@ -96,7 +96,7 @@ public class SkullPikesModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(skullPikeType, SkullPikeRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(skullPikeType, SkullPikeRenderer::new));
 		}
 
 	}

@@ -94,7 +94,7 @@ public class TinyPotatoModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			BlockEntityRenderers.register(blockEntityType, TinyPotatoRenderer::new);
+			event.enqueueWork(() -> BlockEntityRenderers.register(blockEntityType, TinyPotatoRenderer::new));
 		}
 
         @LoadEvent

@@ -167,7 +167,7 @@ public class ParrotEggsModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(parrotEggType, ThrownItemRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(parrotEggType, ThrownItemRenderer::new));
 		}
 
 		@Nullable

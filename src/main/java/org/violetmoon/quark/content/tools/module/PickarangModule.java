@@ -133,7 +133,7 @@ public class PickarangModule extends ZetaModule {
 
         @LoadEvent
         public final void clientSetup(ZClientSetup event) {
-            knownTypes.forEach(t -> EntityRenderers.register(t.getEntityType(), PickarangRenderer::new));
+            event.enqueueWork(() -> knownTypes.forEach(t -> EntityRenderers.register(t.getEntityType(), PickarangRenderer::new)));
         }
 
     }

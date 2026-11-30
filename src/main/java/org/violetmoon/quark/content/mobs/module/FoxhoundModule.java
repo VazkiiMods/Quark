@@ -118,7 +118,7 @@ public class FoxhoundModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(foxhoundType, FoxhoundRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(foxhoundType, FoxhoundRenderer::new));
 		}
 
 	}

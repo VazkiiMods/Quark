@@ -97,7 +97,7 @@ public class ToretoiseModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(toretoiseType, ToretoiseRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(toretoiseType, ToretoiseRenderer::new));
 		}
 
 	}

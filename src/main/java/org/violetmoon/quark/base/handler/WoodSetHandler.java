@@ -222,8 +222,10 @@ public class WoodSetHandler {
 	public static class Client {
 		@LoadEvent
 		public static void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(quarkBoatEntityType, r -> new QuarkBoatRenderer(r, false));
-			EntityRenderers.register(quarkChestBoatEntityType, r -> new QuarkBoatRenderer(r, true));
+			event.enqueueWork(() -> {
+				EntityRenderers.register(quarkBoatEntityType, r -> new QuarkBoatRenderer(r, false));
+				EntityRenderers.register(quarkChestBoatEntityType, r -> new QuarkBoatRenderer(r, true));
+			});
 
 			event.enqueueWork(() -> {
 				for(WoodSet set : woodSets) {
