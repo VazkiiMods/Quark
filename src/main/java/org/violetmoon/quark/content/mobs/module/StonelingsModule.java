@@ -82,7 +82,7 @@ public class StonelingsModule extends ZetaModule {
 	public static class Client extends StonelingsModule {
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(stonelingType, StonelingRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(stonelingType, StonelingRenderer::new));
 		}
 
 	}

@@ -29,6 +29,6 @@ public class MapWashingModule extends ZetaModule {
 
 	@LoadEvent
 	public final void setup(ZCommonSetup event) {
-		CauldronInteraction.WATER.map().put(Items.FILLED_MAP, WASHING_MAP);
+		event.enqueueWork(() -> CauldronInteraction.WATER.map().put(Items.FILLED_MAP, WASHING_MAP));
 	}
 }

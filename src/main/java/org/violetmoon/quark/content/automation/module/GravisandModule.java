@@ -42,7 +42,7 @@ public class GravisandModule extends ZetaModule {
 	public static class Client extends GravisandModule {
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(gravisandType, FallingBlockRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(gravisandType, FallingBlockRenderer::new));
 		}
 	}
 }

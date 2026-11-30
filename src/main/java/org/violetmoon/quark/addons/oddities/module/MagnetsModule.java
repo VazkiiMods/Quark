@@ -120,7 +120,7 @@ public class MagnetsModule extends ZetaModule {
 
         @LoadEvent
         public void clientSetup(ZClientSetup event) {
-            BlockEntityRenderers.register(magnetizedBlockType, MagnetizedBlockRenderer::new);
+            event.enqueueWork(() -> BlockEntityRenderers.register(magnetizedBlockType, MagnetizedBlockRenderer::new));
         }
     }
 

@@ -133,7 +133,7 @@ public class DyeableItemFramesModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(entityType, DyedItemFrameRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(entityType, DyedItemFrameRenderer::new));
 		}
 
 	}

@@ -293,8 +293,10 @@ public class VariantChestsModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			BlockEntityRenderers.register(chestTEType, ctx -> new VariantChestRenderer(ctx, false));
-			BlockEntityRenderers.register(trappedChestTEType, ctx -> new VariantChestRenderer(ctx, true));
+			event.enqueueWork(() -> {
+				BlockEntityRenderers.register(chestTEType, ctx -> new VariantChestRenderer(ctx, false));
+				BlockEntityRenderers.register(trappedChestTEType, ctx -> new VariantChestRenderer(ctx, true));
+			});
 
 			QuarkClient.LOOTR_INTEGRATION.clientSetup(event);
 		}

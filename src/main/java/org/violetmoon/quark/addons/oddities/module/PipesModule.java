@@ -78,7 +78,7 @@ public class PipesModule extends ZetaModule {
 	public static class Client extends PipesModule {
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			BlockEntityRenderers.register(blockEntityType, PipeRenderer::new);
+			event.enqueueWork(() -> BlockEntityRenderers.register(blockEntityType, PipeRenderer::new));
 		}
 
 		@LoadEvent

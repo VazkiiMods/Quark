@@ -81,7 +81,7 @@ public class StoolsModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(stoolEntity, StoolEntityRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(stoolEntity, StoolEntityRenderer::new));
 		}
 	}
 }

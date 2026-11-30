@@ -18,8 +18,10 @@ public class ClientLootrIntegration implements IClientLootrIntegration {
 
 	@Override
 	public void clientSetup(ZClientSetup event) {
-		BlockEntityRenderers.register(LOOTR_INTEGRATION.chestTEType, ctx -> new LootrVariantChestRenderer<>(ctx, false));
-		BlockEntityRenderers.register(LOOTR_INTEGRATION.trappedChestTEType, ctx -> new LootrVariantChestRenderer<>(ctx, true));
+		event.enqueueWork(() -> {
+			BlockEntityRenderers.register(LOOTR_INTEGRATION.chestTEType, ctx -> new LootrVariantChestRenderer<>(ctx, false));
+			BlockEntityRenderers.register(LOOTR_INTEGRATION.trappedChestTEType, ctx -> new LootrVariantChestRenderer<>(ctx, true));
+		});
 	}
 
 	@LoadEvent

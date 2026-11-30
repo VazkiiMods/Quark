@@ -166,7 +166,7 @@ public class CrabsModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(crabType, CrabRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(crabType, CrabRenderer::new));
 		}
 	}
 

@@ -70,7 +70,7 @@ public class ShibaModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(shibaType, ShibaRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(shibaType, ShibaRenderer::new));
 		}
 	}
 

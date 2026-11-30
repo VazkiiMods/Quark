@@ -122,7 +122,7 @@ public class TotemOfHoldingModule extends ZetaModule {
 	public static class Client extends TotemOfHoldingModule {
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(totemType, TotemOfHoldingRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(totemType, TotemOfHoldingRenderer::new));
 		}
 
 		@LoadEvent

@@ -52,7 +52,7 @@ public class TorchArrowModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(torchArrowType, TorchArrowRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(torchArrowType, TorchArrowRenderer::new));
 		}
 	}
 }
