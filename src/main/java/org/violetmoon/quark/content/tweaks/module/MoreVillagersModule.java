@@ -36,24 +36,26 @@ public class MoreVillagersModule extends ZetaModule {
 
     @LoadEvent
     public final void onCommonSetup(ZCommonSetup event) {
-        if (this.isEnabled()) {
-            var map = new HashMap<>(VillagerType.BY_BIOME);
-            if (oceanVillager) {
-                map.put(Biomes.WARM_OCEAN, ocean);
-                map.put(Biomes.LUKEWARM_OCEAN, ocean);
-                map.put(Biomes.DEEP_LUKEWARM_OCEAN, ocean);
-                map.put(Biomes.OCEAN, ocean);
-                map.put(Biomes.DEEP_OCEAN, ocean);
-                map.put(Biomes.COLD_OCEAN, ocean);
-                map.put(Biomes.DEEP_COLD_OCEAN, ocean);
-                map.put(Biomes.FROZEN_OCEAN, ocean);
-                map.put(Biomes.DEEP_FROZEN_OCEAN, ocean);
+        event.enqueueWork(() -> {
+            if (this.isEnabled()) {
+                var map = new HashMap<>(VillagerType.BY_BIOME);
+                if (oceanVillager) {
+                    map.put(Biomes.WARM_OCEAN, ocean);
+                    map.put(Biomes.LUKEWARM_OCEAN, ocean);
+                    map.put(Biomes.DEEP_LUKEWARM_OCEAN, ocean);
+                    map.put(Biomes.OCEAN, ocean);
+                    map.put(Biomes.DEEP_OCEAN, ocean);
+                    map.put(Biomes.COLD_OCEAN, ocean);
+                    map.put(Biomes.DEEP_COLD_OCEAN, ocean);
+                    map.put(Biomes.FROZEN_OCEAN, ocean);
+                    map.put(Biomes.DEEP_FROZEN_OCEAN, ocean);
+                }
+                if (beachVillager){
+                    map.put(Biomes.BEACH, beach);
+                }
+                VillagerType.BY_BIOME = map;
             }
-            if (beachVillager){
-                map.put(Biomes.BEACH, beach);
-            }
-            VillagerType.BY_BIOME = map;
-        }
+        });
     }
 
     public static void addExtraTrades(ImmutableMap.Builder<VillagerType, Item> original) {

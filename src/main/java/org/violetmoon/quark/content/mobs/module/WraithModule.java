@@ -137,8 +137,10 @@ public class WraithModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(wraithType, WraithRenderer::new);
-			EntityRenderers.register(soulBeadType, SoulBeadRenderer::new);
+			event.enqueueWork(() -> {
+				EntityRenderers.register(wraithType, WraithRenderer::new);
+				EntityRenderers.register(soulBeadType, SoulBeadRenderer::new);
+			});
 		}
 	}
 

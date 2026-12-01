@@ -1,16 +1,13 @@
-Quark 4.1-489 (... and Zeta 1.1-41)
+Quark 4.1-490
 
 # Changes
 
-- (Internal only) Moved some worldgen logic around, removed WorldGenRegionMixin 
+- Changed Big Stone Clusters Module's default options (resetting it in q menu is recommended).
 
 # Fixes
 
-- Usage ticker module animation is now interpolated correctly
-- Cloud block (the one placed by Cloud in a Bottle) has a smoother animation (fixed interpolation), and is ever so slightly bigger, starting at 10 pixels
+
 
 # Additions
 
-- Cloud block has a pixel consistent new unique texture (no more white concrete) & is translucent
-- Cloud block emits slightly less particles & has different place and break sounds
-- Improved Tooltips module has a new tag `quark:enchanting_tooltip_items"`, meant for other mods to use
+- [WIP!!!] Blocks in Big Stone Clusters or Vanilla Stone Clusters now have JEI hints generated for them based on the generation options set in the config.

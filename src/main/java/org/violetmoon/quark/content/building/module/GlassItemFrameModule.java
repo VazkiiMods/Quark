@@ -71,7 +71,7 @@ public class GlassItemFrameModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(glassFrameEntity, GlassItemFrameRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(glassFrameEntity, GlassItemFrameRenderer::new));
 		}
 
 		@LoadEvent
