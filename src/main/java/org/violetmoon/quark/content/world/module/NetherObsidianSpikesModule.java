@@ -24,6 +24,12 @@ public class NetherObsidianSpikesModule extends ZetaModule {
 	@Config(description = "Should a chunk have spikes, how many would the generator try to place")
 	public static int triesPerChunk = 4;
 
+	@Config(description = "How many blocks deep do the spikes go into the ground")
+	public static int spikeDepth = 5;
+
+	@Config(description = "The chance for any given Obsidian block in the spike to be Crying Obsidian (1 is 100%, 0 is 0%)")
+	public static double cryingObsidianChance = 0.05;
+
 	@Config
 	public static boolean bigSpikeSpawners = true;
 

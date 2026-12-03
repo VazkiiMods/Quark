@@ -221,11 +221,7 @@ dependencies {
     implementation("org.violetmoon.zeta:Zeta:${deps.zeta_version}-SNAPSHOT") {
         setChanging(true)
     }
-    
-    //Ponder - TODO, I think the plan is to jarJar this
-//    implementation("net.createmod.ponder:Ponder-NeoForge-${config.mc_version}:${deps.ponder_version}") { transitive = false }
-//    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${config.mc_version}:${deps.flywheel_version}")
-    
+
     //JEI
     compileOnly("mezz.jei:jei-${config.mc_version}-neoforge-api:${deps.jei_version}")
     runtimeOnly("mezz.jei:jei-${config.mc_version}-neoforge:${deps.jei_version}")
