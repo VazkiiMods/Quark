@@ -64,7 +64,6 @@ public class AutomaticRecipeUnlockModule extends ZetaModule {
 	@PlayEvent
 	public void onPlayerLoggedIn(ZPlayer.LoggedIn event) {
 		if (!(event.getPlayer() instanceof ServerPlayer player && player.getServer() instanceof MinecraftServer server)) return;
-
 		Level level = player.level();
 		List<RecipeHolder<?>> recipes = new ArrayList<>(server.getRecipeManager().getRecipes());
 		if (recipes.hashCode() != recipeHashCode) {

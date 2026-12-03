@@ -78,30 +78,32 @@ public class EnchantedBookTooltips {
 			return;
 
 		ItemStack stack = event.getItemStack();
-		if(stack.has(DataComponents.STORED_ENCHANTMENTS)) {
+		if(stack.has(DataComponents.STORED_ENCHANTMENTS) || stack.has(QuarkDataComponents.TOME_ENCHANTMENTS)) {
 			List<Either<FormattedText, TooltipComponent>> tooltip = event.getTooltipElements();
-			int tooltipIndex = 0;
 
 			List<EnchantmentInstance> enchants = getEnchantedBookEnchantments(stack);
 			for(EnchantmentInstance ed : enchants) {
+				int tooltipIndex = 0;
 				Component match;
-				if(stack.getItem() == AncientTomesModule.ancient_tome)
+				if (stack.getItem() == AncientTomesModule.ancient_tome) {
 					match = AncientTomeItem.getFullTooltipText(ed.enchantment);
-				else
+				} else {
 					match = Enchantment.getFullname(ed.enchantment, ed.level);
+				}
 
 				for(; tooltipIndex < tooltip.size(); tooltipIndex++) {
 					Either<FormattedText, TooltipComponent> elmAt = tooltip.get(tooltipIndex);
-					if(elmAt.left().isPresent() && elmAt.left().get().equals(match)) {
-						boolean tableOnly = stack.has(QuarkDataComponents.TABLE_ONLY_ENCHANTS) && stack.get(QuarkDataComponents.TABLE_ONLY_ENCHANTS);
-						List<ItemStack> items = getItemsForEnchantment(ed.enchantment, tableOnly, mc.level.registryAccess());
-						int itemCount = items.size();
-						int lines = (int) Math.ceil((double) itemCount / 10.0);
+					if (elmAt.left().isPresent()) {
+						if (elmAt.left().get().getString().equalsIgnoreCase(match.getString())) {
+							boolean tableOnly = stack.has(QuarkDataComponents.TABLE_ONLY_ENCHANTS) && stack.get(QuarkDataComponents.TABLE_ONLY_ENCHANTS);
+							List<ItemStack> items = getItemsForEnchantment(ed.enchantment, tableOnly, mc.level.registryAccess());
+							int itemCount = items.size();
+							int lines = (int) Math.ceil((double) itemCount / 10.0);
 
-						int len = 3 + Math.min(10, itemCount) * 9;
-						tooltip.add(tooltipIndex + 1, Either.right(new EnchantedBookComponent(len, lines * 10, ed.enchantment, tableOnly)));
-
-						break;
+							int len = 3 + Math.min(10, itemCount) * 9;
+							tooltip.add(tooltipIndex + 1, Either.right(new EnchantedBookComponent(len, lines * 10, ed.enchantment, tableOnly)));
+							break;
+						}
 					}
 				}
 			}
@@ -136,9 +138,10 @@ public class EnchantedBookTooltips {
 		ItemEnchantments enchantments;
 		if (stack.has(DataComponents.ENCHANTMENTS) && !stack.get(DataComponents.ENCHANTMENTS).isEmpty()) {
 			enchantments = stack.get(DataComponents.ENCHANTMENTS);
-		}
-		else if (stack.has(DataComponents.STORED_ENCHANTMENTS) && !stack.get(DataComponents.STORED_ENCHANTMENTS).isEmpty()) {
+		} else if (stack.has(DataComponents.STORED_ENCHANTMENTS) && !stack.get(DataComponents.STORED_ENCHANTMENTS).isEmpty()) {
 			enchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
+		} else if (stack.has(QuarkDataComponents.TOME_ENCHANTMENTS) && !stack.get(QuarkDataComponents.TOME_ENCHANTMENTS).isEmpty()) {
+			enchantments = stack.get(QuarkDataComponents.TOME_ENCHANTMENTS);
 		} else {
 			return List.of();
 		}
