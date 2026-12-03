@@ -16,7 +16,7 @@ def main():
 	print('Build Number', build_number)
 
 	changelog = ''
-	with open('changelog.txt', 'r') as f:
+	with open('changelog.md', 'r') as f:
 		content = f.read()
 		content = content.replace('"', '\'')
 		lines = content.splitlines()

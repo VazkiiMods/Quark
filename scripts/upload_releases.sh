@@ -4,6 +4,11 @@ set -euo pipefail
 # Remove 'refs/tags/' from front
 TAGNAME="release-${VERSION}+${MINECRAFT_VERSION}"
 
+CHANGELOG=""
+if [[ -f changelog.md ]]; then
+	CHANGELOG=$(cat changelog.md)
+fi
+
 function release_github() {
 	echo >&2 'Creating GitHub Release'
 	local GH_RELEASE_RESPONSE
@@ -12,7 +17,8 @@ function release_github() {
 	   -H "Accept: application/vnd.github+json" \
 	   -H "X-GitHub-Api-Version: 2022-11-28" \
 	   /repos/VazkiiMods/Quark/releases \
-	   -f tag_name="${TAGNAME}")"
+	   -f tag_name="${TAGNAME}" \
+	   -f body="${CHANGELOG}")"
 	GH_RELEASE_PAGE=$(echo "$GH_RELEASE_RESPONSE" | jq -r .html_url)
 
 	echo >&2 'Uploading Neoforge Jar and Signature to GitHub'
@@ -46,7 +52,7 @@ EOF
 	MODRINTH_NEOFORGE_SPEC=$(echo "${MODRINTH_NEOFORGE_SPEC}" | \
 							  jq --arg name "${VERSION}" \
 								 --arg mcver "${MINECRAFT_VERSION}" \
-								 --arg changelog "${GH_RELEASE_PAGE}" \
+								 --arg changelog "${CHANGELOG:-$GH_RELEASE_PAGE}" \
 								 '.name=$ARGS.named.name | .version_number=$ARGS.named.name | .game_versions=[$ARGS.named.mcver] | .changelog=$ARGS.named.changelog')
 	curl 'https://api.modrinth.com/v2/version' \
 		 -H "Authorization: $MODRINTH_TOKEN" \
@@ -78,13 +84,13 @@ function release_curseforge() {
 	local CURSEFORGE_NEOFORGE_SPEC
 	CURSEFORGE_NEOFORGE_SPEC=$(cat <<EOF
 {
-    "changelogType": "text",
+    "changelogType": "markdown",
     "releaseType": "release"
 }
 EOF
 						 )
 
-	local CURSEFORGE_NEOFORGE_GAMEVERS="[\
+	local CURSEFORGE_NEOFORGE_GAMEVERS="[
 $CURSEFORGE_JAVA_VERSION,\
 $CURSEFORGE_CLIENT_VERSION,\
 $CURSEFORGE_SERVER_VERSION,\
@@ -92,7 +98,7 @@ $CURSEFORGE_NEOFORGE_VERSION,\
 $CURSEFORGE_GAME_VERSION]"
 
 	CURSEFORGE_NEOFORGE_SPEC=$(echo "$CURSEFORGE_NEOFORGE_SPEC" | \
-								jq --arg changelog "$GH_RELEASE_PAGE" \
+								jq --arg changelog "${CHANGELOG:-$GH_RELEASE_PAGE}" \
 								   --argjson gamevers "$CURSEFORGE_NEOFORGE_GAMEVERS" \
 								   '.gameVersions=$ARGS.named.gamevers | .changelog=$ARGS.named.changelog')
 	curl 'https://minecraft.curseforge.com/api/projects/243121/upload-file' \
