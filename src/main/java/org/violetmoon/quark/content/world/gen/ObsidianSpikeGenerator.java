@@ -1,5 +1,8 @@
 package org.violetmoon.quark.content.world.gen;
 
+import net.minecraft.util.random.WeightedRandom;
+import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import org.violetmoon.quark.base.Quark;
@@ -46,7 +49,6 @@ public class ObsidianSpikeGenerator extends Generator {
 	}
 
 	public static void placeSpikeAt(WorldGenRegion world, BlockPos pos, RandomSource rand) {
-		int heightBelow = 10;
 		int heightBottom = 3 + rand.nextInt(3);
 		int heightMiddle = 2 + rand.nextInt(4);
 		int heightTop = 2 + rand.nextInt(3);
@@ -60,37 +62,36 @@ public class ObsidianSpikeGenerator extends Generator {
 		}
 
 		int checkHeight = heightBottom + heightMiddle + heightTop + 2;
-		for(int i = 0; i < 5; i++)
-			for(int j = 0; j < 5; j++)
-				for(int k = 0; k < checkHeight; k++) {
-					BlockPos checkPos = pos.offset(i - 2, k, j - 2);
+		for (int x = 0; x < 5; x++) {
+			for (int z = 0; z < 5; z++) {
+				for (int y = 0; y < checkHeight; y++) {
+					BlockPos checkPos = pos.offset(x - 2, y, z - 2);
 					//TODO 1.20: formerly a getMaterial == Material.LAVA check
-					if(!(world.isEmptyBlock(checkPos) || world.getFluidState(checkPos).is(Fluids.LAVA) || world.getFluidState(checkPos).is(Fluids.FLOWING_LAVA)))
+					if (!(world.isEmptyBlock(checkPos) || world.getFluidState(checkPos).is(Fluids.LAVA) || world.getFluidState(checkPos).is(Fluids.FLOWING_LAVA)))
 						return;
 				}
+			}
+		}
 
 		BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
 
-		for(int i = 0; i < 3; i++)
-			for(int j = 0; j < 3; j++)
-				for(int k = 0; k < heightBottom + heightBelow; k++) {
-					BlockPos placePos = pos.offset(i - 1, k - heightBelow, j - 1);
+		//Quark.LOG.info("Y: " + pos.offset(0, world.getMinBuildHeight() - heightBelow, 0).getY());
+		//Quark.LOG.info("Other: " + (world.getMinBuildHeight() - heightBelow));
 
-					if(world.getBlockState(placePos).getDestroySpeed(world, placePos) != -1)
-						world.setBlock(placePos, obsidian, 0);
-				}
+		createSpikeBottom(world, pos, heightBottom, rand);
 
-		for(int i = 0; i < heightMiddle; i++) {
+		for (int i = 0; i < heightMiddle; i++) {
 			BlockPos placePos = pos.offset(0, heightBottom + i, 0);
 
 			world.setBlock(placePos, obsidian, 0);
-			for(Direction face : MiscUtil.HORIZONTALS)
-				world.setBlock(placePos.relative(face), obsidian, 0);
+			for (Direction face : MiscUtil.HORIZONTALS) {
+				world.setBlock(placePos.relative(face), getObsidian(rand), 0);
+			}
 		}
 
-		for(int i = 0; i < heightTop; i++) {
+		for (int i = 0; i < heightTop; i++) {
 			BlockPos placePos = pos.offset(0, heightBottom + heightMiddle + i, 0);
-			world.setBlock(placePos, obsidian, 0);
+			world.setBlock(placePos, getObsidian(rand), 0);
 
 			if(addSpawner && i == 0) {
 				boolean useBlazeLantern = Quark.ZETA.modules.isEnabled(CompressedBlocksModule.class) && CompressedBlocksModule.enableBlazeLantern;
@@ -111,6 +112,48 @@ public class ObsidianSpikeGenerator extends Generator {
 					container.setLootTable(BuiltInLootTables.NETHER_BRIDGE);
 				}
 			}
+		}
+	}
+
+	private static void createSpikeBottom(WorldGenRegion world, BlockPos pos, int heightBottom, RandomSource randomSource) {
+		int inGround = 0;
+		for (int y = pos.getY() + heightBottom; y > world.getMinBuildHeight(); y--) {
+			// You might say "Siuol what the fuck are you doing" trust the process.
+			boolean foundLava = false;
+			for (int x = 0; x < 3; x++) {
+				for (int z = 0; z < 3; z++) {
+					BlockPos placePos = new BlockPos(pos.getX() + x - 1, y, pos.getZ() + z - 1);
+					BlockState state = world.getBlockState(placePos);
+
+					if (!foundLava && (state.canBeReplaced() || world.getBlockState(placePos.below()).canBeReplaced())) {
+						foundLava = true;
+					}
+
+					if (state.getDestroySpeed(world, placePos) != -1) {
+						world.setBlock(placePos, getObsidian(randomSource), 0);
+					}
+				}
+			}
+
+			if (!foundLava) {
+				inGround++;
+			} else {
+				inGround = 0;
+			}
+
+			//Todo: Add some way for user defined depth to be done.
+			if (inGround > 4) {
+				break;
+			}
+		}
+	}
+
+	//Todo: Change to allow for user defined block choice
+	private static BlockState getObsidian(RandomSource rand) {
+		if (rand.nextInt(100) > 95) {
+			return Blocks.CRYING_OBSIDIAN.defaultBlockState();
+		} else {
+			return Blocks.OBSIDIAN.defaultBlockState();
 		}
 	}
 
