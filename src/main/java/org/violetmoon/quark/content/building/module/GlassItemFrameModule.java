@@ -48,6 +48,7 @@ public class GlassItemFrameModule extends ZetaModule {
 	public final void register(ZRegister event) {
 		glassFrameEntity = EntityType.Builder.<GlassItemFrame>of(GlassItemFrame::new, MobCategory.MISC)
 				.sized(0.5F, 0.5F)
+				.eyeHeight(0.0F)
 				.clientTrackingRange(10)
 				.updateInterval(Integer.MAX_VALUE) // update interval
 				.setShouldReceiveVelocityUpdates(false)
