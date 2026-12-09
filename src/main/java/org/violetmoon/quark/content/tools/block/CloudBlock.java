@@ -59,25 +59,20 @@ public class CloudBlock extends ZetaBlock implements EntityBlock {
 			return ItemInteractionResult.sidedSuccess(level.isClientSide);
 		}
 
-		if(stack.getItem() instanceof BlockItem blockItem) {
-			Block block = blockItem.getBlock();
+		if (stack.getItem() instanceof BlockItem blockItem) {
+			BlockPlaceContext blockPlaceContext = new BlockPlaceContext(player, hand, stack, result) {{
+				replaceClicked = true;
+			}};
 
-			UseOnContext context = new UseOnContext(player, hand, new BlockHitResult(new Vec3(0.5F, 1F, 0.5F), result.getDirection(), pos, false));
-			BlockPlaceContext bcontext = new BlockPlaceContext(context);
-
-			BlockState stateToPlace = block.getStateForPlacement(bcontext);
-			if(stateToPlace != null && stateToPlace.canSurvive(level, pos)) {
-				level.setBlockAndUpdate(pos, stateToPlace);
-				level.playSound(player, pos, stateToPlace.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1F, 1F);
-
+			if (blockItem.place(blockPlaceContext).consumesAction()) {
 				if(!player.getAbilities().instabuild) {
-					stack.shrink(1);
 					fillBottle(player, 0);
 				}
+
 				return ItemInteractionResult.sidedSuccess(level.isClientSide);
 			}
 		}
-		return ItemInteractionResult.FAIL;
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 	}
 
 	@SuppressWarnings("deprecation")
