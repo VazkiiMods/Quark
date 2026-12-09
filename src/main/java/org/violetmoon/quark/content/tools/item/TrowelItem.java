@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.api.ITrowelable;
@@ -61,7 +62,15 @@ public class TrowelItem extends ZetaItem implements IUsageTickerOverride {
 		ItemStack toPlaceStack = inventory.getItem(targetSlot);
 
 		player.setItemInHand(hand, toPlaceStack);
-		InteractionResult result = toPlaceStack.useOn(new TrowelBlockItemUseContext(context, toPlaceStack));
+
+		BlockHitResult hitResult = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside());
+		BlockState hitBlockState = context.getLevel().getBlockState(context.getClickedPos());
+
+		InteractionResult result = hitBlockState.useItemOn(toPlaceStack, context.getLevel(), context.getPlayer(), context.getHand(), hitResult).result();
+		if (!result.consumesAction()) {
+			result = toPlaceStack.useOn(new TrowelBlockItemUseContext(context, toPlaceStack, hitResult));
+		}
+
 		//get new item in hand
 		ItemStack newHandItem = player.getItemInHand(hand);
 
@@ -104,9 +113,8 @@ public class TrowelItem extends ZetaItem implements IUsageTickerOverride {
 
 	static class TrowelBlockItemUseContext extends BlockPlaceContext {
 
-		public TrowelBlockItemUseContext(UseOnContext context, ItemStack stack) {
-			super(context.getLevel(), context.getPlayer(), context.getHand(), stack,
-					new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside()));
+		public TrowelBlockItemUseContext(UseOnContext context, ItemStack stack, BlockHitResult hitResult) {
+			super(context.getLevel(), context.getPlayer(), context.getHand(), stack, hitResult);
 		}
 	}
 
