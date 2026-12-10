@@ -17,6 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.base.components.QuarkDataComponents;
+import org.violetmoon.quark.content.tools.module.AbacusModule;
 import org.violetmoon.zeta.item.ZetaItem;
 import org.violetmoon.zeta.module.ZetaModule;
 import org.violetmoon.zeta.registry.CreativeTabManager;
@@ -27,7 +28,6 @@ public class AbacusItem extends ZetaItem {
 	public static final String TAG_POS_Y = "boundPosY";
 	public static final String TAG_POS_Z = "boundPosZ";
 
-	public static int MAX_COUNT = 48;
 	private static final int DEFAULT_Y = -999;
 
 	public AbacusItem(ZetaModule module) {
@@ -70,7 +70,7 @@ public class AbacusItem extends ZetaItem {
 		BlockPos pos = getBlockPos(stack);
 
 		if(pos != null && !world.isEmptyBlock(target))
-			return Mth.clamp(target.distManhattan(pos), 0, MAX_COUNT);
+			return Mth.clamp(target.distManhattan(pos), 0, AbacusModule.maxCountingRange - 1) + 1;
 
 		return -1;
 	}
@@ -96,6 +96,11 @@ public class AbacusItem extends ZetaItem {
 			int count = getCount(stack, entityIn);
 			if(count == -1)
 				return 1F;
+
+			count = count % 48;
+			if (count == 0) {
+				count = 48;
+			}
 
 			return 0.01F * count + 0.005F;
 		};

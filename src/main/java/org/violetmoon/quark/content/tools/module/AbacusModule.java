@@ -44,6 +44,9 @@ public class AbacusModule extends ZetaModule {
 	public static Item abacus;
 
 	@Config
+	public static int maxCountingRange = 48;
+
+	@Config
 	RGBAColorConfig highlightColor = RGBAColorConfig.forColor(0, 0, 0, 0.4);
 
 	@LoadEvent
@@ -79,7 +82,7 @@ public class AbacusModule extends ZetaModule {
 
 							guiGraphics.renderItem(stack, x, y);
 
-							String distStr = distance < AbacusItem.MAX_COUNT ? Integer.toString(distance + 1) : (AbacusItem.MAX_COUNT + "+");
+							String distStr = distance < maxCountingRange ? Integer.toString(distance) : (maxCountingRange + "+");
 							guiGraphics.drawString(mc.font, distStr, x + 17, y + 5, 0xFFFFFF, true);
 						}
 					}
@@ -100,7 +103,7 @@ public class AbacusModule extends ZetaModule {
 
 				if(stack.getItem() instanceof AbacusItem) {
 					int distance = AbacusItem.Client.getCount(stack, player);
-					if(distance > -1 && distance <= AbacusItem.MAX_COUNT) {
+					if(distance > -1 && distance <= maxCountingRange) {
 						BlockPos target = AbacusItem.getBlockPos(stack);
 						if(target != null) {
 
