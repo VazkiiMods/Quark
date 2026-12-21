@@ -24,7 +24,7 @@ import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 import org.violetmoon.zeta.util.Hint;
 
-@ZetaLoadModule(category = "tweaks")
+@ZetaLoadModule(category = "tweaks", antiOverlap = "rightclickharvest")
 public class HoeHarvestingModule extends ZetaModule {
 
 	@Config

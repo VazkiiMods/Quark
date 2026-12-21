@@ -65,7 +65,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-@ZetaLoadModule(category = "tweaks")
+@ZetaLoadModule(category = "tweaks", antiOverlap = "rightclickharvest")
 public class SimpleHarvestModule extends ZetaModule {
 
 	@Config(description = "Can players harvest crops with empty hand clicks?")
