@@ -115,13 +115,15 @@ public class CorundumModule extends ZetaModule {
 
 	@LoadEvent
 	public void addAdditionalHints(ZGatherHints event) {
-		MutableComponent comp = Component.translatable("quark.jei.hint.corundum_cluster_grow");
+		if(isEnabled()) {
+			MutableComponent comp = Component.translatable("quark.jei.hint.corundum_cluster_grow");
 
-		if(Quark.ZETA.modules.isEnabled(BeaconRedirectionModule.class))
-			comp = comp.append("\n").append(Component.translatable("quark.jei.hint.corundum_cluster_redirect"));
+			if (Quark.ZETA.modules.isEnabled(BeaconRedirectionModule.class))
+				comp = comp.append("\n").append(Component.translatable("quark.jei.hint.corundum_cluster_redirect"));
 
-		for(Block block : clusters)
-			event.accept(block.asItem(), comp);
+			for (Block block : clusters)
+				event.accept(block.asItem(), comp);
+		}
 	}
 
 	private void add(String name, int color, MapColor mapColor) {

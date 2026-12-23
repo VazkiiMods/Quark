@@ -1,10 +1,8 @@
 package org.violetmoon.quark.content.world.module;
 
 import com.google.common.collect.Lists;
-import net.minecraft.Util;
-import net.minecraft.core.Holder;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -92,7 +90,7 @@ public class BigStoneClustersModule extends ZetaModule {
 			"quark:limestone", "quark:jasper", "quark:slate");
 
 	@Config(description = "If true, generate hints for JEI based on the config that shows all possible biomes. These may not be 100% accurate if you have unusual configs")
-	public boolean generateHints = true;
+	public static boolean generateHints = true;
 
 	public static BiPredicate<Level, Block> blockReplacePredicate = (w, b) -> false;
 
@@ -110,10 +108,11 @@ public class BigStoneClustersModule extends ZetaModule {
 
 	@LoadEvent
 	public void addAdditionalHints(ZGatherHints event) {
-		if(generateHints) {
-			for(Block block : hintsToMake.keySet()) {
-				Component generated = generateComponentfromConfig(event.getRegistryAccess(), hintsToMake.get(block));
-				if(generated != null) {
+		if(isEnabled() && generateHints) {
+			for (Block block : hintsToMake.keySet()) {
+				String s = block.getDescriptionId().replace("block.quark.", "quark.jei.hint.bsg_prefix.");
+				Component generated = generateComponentFromConfigAndLang(event.getRegistryAccess(), hintsToMake.get(block), s);
+				if (generated != null) {
 					event.accept(block.asItem(), generated);
 				}
 			}
@@ -161,21 +160,31 @@ public class BigStoneClustersModule extends ZetaModule {
 		}
 	}
 
-	public static Component generateComponentfromConfig(RegistryAccess ra, BigStoneClusterConfig config){
+	public static Component generateComponentFromConfigAndLang(RegistryAccess ra, BigStoneClusterConfig config, String langKey){
 		if(config.enabled) {
-			MutableComponent start = Component.translatable("quark.jei.hint.big_stone_clusters", config.minYLevel, config.maxYLevel);
+			MutableComponent start = Component.empty();
+
+			//start with hint defined by lang keys
+			//this only runs on client so its ok to use this here
+			if(I18n.exists(langKey)){
+				Quark.LOG.info("key exists");
+				start.append(Component.translatable(langKey));
+			}
+
+
+			start.append(Component.translatable("quark.jei.hint.big_stone_clusters", config.minYLevel, config.maxYLevel));
 			//"Generates in large clusters between y-levels %1$s and %2$s in the following biomes:\n"
 			List<String> biomeKeys = new ArrayList<>();
 			HolderLookup.RegistryLookup<Biome> biomeRegistry = ra.lookupOrThrow(Registries.BIOME);
 			//this iterates through ALL BIOMES, perhaps there is a better way to do this.
-			biomeRegistry.listElements().forEach( holder -> {
+			biomeRegistry.listElements().forEach(holder -> {
 				//Quark.LOG.info("key " + holder.getKey());
-				if(config.biomes.canSpawn(holder)){
+				if (config.biomes.canSpawn(holder)) {
 					biomeKeys.add("biome" + "." + holder.getKey().location().getNamespace() + "." + holder.getKey().location().getPath());
 				}
 			});
 
-			for(String s : biomeKeys){
+			for (String s : biomeKeys) {
 				start.append(Component.translatable(s).append(Component.literal("\n")));
 			}
 

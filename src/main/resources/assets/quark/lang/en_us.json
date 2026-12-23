@@ -279,6 +279,7 @@
 	"quark.jei.hint.repair_item_changed_multiple": "This item's repair material in an Anvil has been changed to one of %s.",
 	"quark.jei.hint.shiba_find_low_light": "If you're holding a torch, Shibas will point out dark spots for you to light up.",
 	"quark.jei.hint.big_stone_clusters": "Generates in large clusters between y-levels %1$s and %2$s in the following biomes:\n",
+	"quark.jei.hint.bsg_prefix.myalite": "It reacts to an invisible field in the world, changing color depending on where it's placed with the field's intensity.\n",
 
 	"quark.jei.hint.minecraft.clock": "Must be crafted before it does anything to prevent funny recipe book cheese.",
 	"quark.jei.hint.minecraft.amethyst_block": "Can be placed under a Note Block to make it emit the iconic Amethyst sound.",

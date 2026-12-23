@@ -58,6 +58,10 @@ public class PatTheDogsModule extends ZetaModule {
 	public static List<String> pettableDenylist = Lists.newArrayList("minecraft:ender_dragon", "minecraft:wither", "minecraft:armor_stand");
 	@Config(description = "Even if `petAllMobs` is not set, these mobs can be pet")
 	public static List<String> pettableAllowlist = Lists.newArrayList();
+	@Config(description = "Minimum distance to mob to allow petting, set to -1 to disable this limit.")
+	public static double minPetDistance = -1F;
+	@Config(description = "Maximum distance to mob to allow petting, set to -1 to disable this limit.")
+	public static double maxPetDistance = -1F;
 
 	@PlayEvent
 	public void onWolfAppear(ZEntityJoinLevel event) {
@@ -76,6 +80,14 @@ public class PatTheDogsModule extends ZetaModule {
 		var player = event.getEntity();
 
 		if(player.isDiscrete() && player.getMainHandItem().isEmpty()) {
+
+			if(!(minPetDistance < 0) && event.getEntity().distanceTo(event.getTarget()) <= minPetDistance) {
+				return;
+			}
+			if(!(maxPetDistance < 0) && event.getEntity().distanceTo(event.getTarget()) >= maxPetDistance) {
+				return;
+			}
+
 			if(event.getTarget() instanceof Wolf wolf) {
 				if(event.getHand() == InteractionHand.MAIN_HAND && WantLoveGoal.canPet(wolf)) {
 					if(player.level() instanceof ServerLevel serverLevel) {
