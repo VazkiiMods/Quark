@@ -29,6 +29,8 @@ import java.util.List;
 
 public class EnderWatcherBlockEntity extends ZetaBlockEntity {
 
+	EnderMan fakeEnderman = null;
+
 	public EnderWatcherBlockEntity(BlockPos pos, BlockState state) {
 		super(EnderWatcherModule.blockEntityType, pos, state);
 	}
@@ -41,14 +43,19 @@ public class EnderWatcherBlockEntity extends ZetaBlockEntity {
 		int newWatch = 0;
 		List<Player> players = level.getEntitiesOfClass(Player.class, new AABB(be.worldPosition.offset(-range, -range, -range).getCenter(), be.worldPosition.offset(range, range, range).getCenter()));
 
-		EnderMan fakeEnderman = new EnderMan(EntityType.ENDERMAN, level);
-		fakeEnderman.setPos(pos.getX() + 0.5, pos.getY() + 0.5 - fakeEnderman.getEyeHeight(), pos.getZ() + 0.5);
+		if(players.isEmpty()) {
+			be.fakeEnderman = null;
+		}
 
 		boolean looking = false;
 		for(Player player : players) {
+			if(be.fakeEnderman == null){
+				be.fakeEnderman = new EnderMan(EntityType.ENDERMAN, level);
+				be.fakeEnderman.setPos(pos.getX() + 0.5, pos.getY() + 0.5 - be.fakeEnderman.getEyeHeight(), pos.getZ() + 0.5);
+			}
 			ItemStack helm = player.getItemBySlot(EquipmentSlot.HEAD);
-			fakeEnderman.lookAt(player, 180, 180);
-			if(!helm.isEmpty() && Quark.ZETA.itemExtensions.get(helm).isEnderMaskZeta(helm, player, fakeEnderman))
+			be.fakeEnderman.lookAt(player, 180, 180);
+			if(!helm.isEmpty() && Quark.ZETA.itemExtensions.get(helm).isEnderMaskZeta(helm, player, be.fakeEnderman))
 				continue;
 
 			HitResult result = Quark.ZETA.raytracingUtil.rayTrace(player, level, player, Block.OUTLINE, Fluid.NONE, 64);
