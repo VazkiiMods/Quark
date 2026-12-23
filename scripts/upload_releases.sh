@@ -23,7 +23,7 @@ function release_github() {
 
 	echo >&2 'Uploading Neoforge Jar and Signature to GitHub'
 	gh release upload "${TAGNAME}" "${NEOFORGE_JAR}#Neoforge Jar"
-	gh release upload "${TAGNAME}" "${NEOFORGE_JAR}.asc#Neoforge Signature"
+	gh release upload "${TAGNAME}" "${NEOFORGE_JAR}.minisig2#Neoforge Signature"
 }
 
 
@@ -57,7 +57,7 @@ EOF
 	curl 'https://api.modrinth.com/v2/version' \
 		 -H "Authorization: $MODRINTH_TOKEN" \
 		 -F "data=$MODRINTH_NEOFORGE_SPEC" \
-		 -F "jar=@${NEOFORGE_JAR}" # TODO modrinth doesn't allow asc files. Remember to readd "signature" to the spec when reenabling this. \ -F "signature=@${NEOFORGE_JAR}.asc"
+		 -F "jar=@${NEOFORGE_JAR}" # TODO modrinth doesn't allow minisig2 files. Remember to readd "signature" to the spec when reenabling this. \ -F "signature=@${NEOFORGE_JAR}.minisig2"
 }
 
 function release_curseforge() {
@@ -105,7 +105,7 @@ $CURSEFORGE_GAME_VERSION]"
 		 -H "X-Api-Token: $CURSEFORGE_TOKEN" \
 		 -F "metadata=$CURSEFORGE_NEOFORGE_SPEC" \
 		 -F "file=@$NEOFORGE_JAR"
-	# TODO: Upload the asc as an 'Additional file'
+	# TODO: Upload the minisig2 as an 'Additional file'
 }
 
 release_github

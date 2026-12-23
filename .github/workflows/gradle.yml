@@ -48,12 +48,15 @@ jobs:
 
       - name: Sign jars
         env:
-          SIGNING_KEY: ${{ secrets.VIOLET_MOON_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.VIOLET_MOON_SIGNING_KEY_20261207 }}
         if: ${{ env.SIGNING_KEY != '' }}
         run: |
-          echo "${SIGNING_KEY}" | gpg --import -
-          gpg --local-user "Violet Moon Signing Key" --armor \
-            --detach-sign ${{ steps.calculate_artifact_names.outputs.neoforge }}
+          mkdir -p ~/.minisign
+          echo "${SIGNING_KEY}" > ~/.minisign/minisign2.key
+          # TODO: Once minisign 2.0+ is packaged in Ubuntu, replace this with an apt install
+          curl -L https://github.com/jedisct1/minisign/releases/download/2.0.1/minisign-2.0.1-linux.tar.gz | tar xzf -
+          minisign-linux/x86_64/minisign -S -t "Quark NeoForge Commit ${GITHUB_SHA}" -m ${{ steps.calculate_artifact_names.outputs.neoforge }}
+          rm -r ~/.minisign
 
       - name: Archive Neoforge Artifacts
         uses: actions/upload-artifact@v4
@@ -61,4 +64,4 @@ jobs:
           name: Quark-Neoforge-${{ steps.calculate_artifact_names.outputs.mod_version }}-SNAPSHOT
           path: |
             ${{ steps.calculate_artifact_names.outputs.neoforge }}
-            ${{ steps.calculate_artifact_names.outputs.neoforge }}.asc
+            ${{ steps.calculate_artifact_names.outputs.neoforge }}.minisig2
