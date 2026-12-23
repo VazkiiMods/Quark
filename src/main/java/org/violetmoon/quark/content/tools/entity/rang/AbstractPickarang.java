@@ -608,12 +608,24 @@ public abstract class AbstractPickarang<T extends AbstractPickarang<T>> extends 
 	}
 
 	public int getEfficiencyModifier() {
-		Holder<Enchantment> holder = level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
+		Holder<Enchantment> holder = null;
+		try {
+			 holder = level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
+		}
+		catch (IllegalStateException e) {
+			return 0;
+		}
 		return Quark.ZETA.itemExtensions.get(getStack()).getEnchantmentLevelZeta(getStack(), holder);
 	}
 
 	public int getPiercingModifier() {
-		Holder<Enchantment> holder = level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PIERCING);
+		Holder<Enchantment> holder = null;
+		try {
+			level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PIERCING);
+		}
+		catch (IllegalStateException e) {
+			return 0;
+		}
 		return Quark.ZETA.itemExtensions.get(getStack()).getEnchantmentLevelZeta(getStack(), holder);
 	}
 

@@ -1,10 +1,17 @@
 package org.violetmoon.quark.content.world.module;
 
 import com.google.common.base.Functions;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
@@ -18,6 +25,7 @@ import org.violetmoon.quark.base.util.CompostManager;
 import org.violetmoon.quark.base.util.QuarkWorldGenWeights;
 import org.violetmoon.quark.content.building.module.MorePottedPlantsModule;
 import org.violetmoon.quark.content.world.block.BlossomLeavesBlock;
+import org.violetmoon.quark.content.world.config.BigStoneClusterConfig;
 import org.violetmoon.quark.content.world.config.BlossomTreeConfig;
 import org.violetmoon.quark.content.world.gen.BlossomTreeGenerator;
 import org.violetmoon.zeta.block.ZetaSaplingBlock;
@@ -30,9 +38,7 @@ import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 import org.violetmoon.zeta.world.WorldGenHandler;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @ZetaLoadModule(category = "world", description = "(Trumpet Trees)")
 public class BlossomTreesModule extends ZetaModule {
@@ -57,9 +63,14 @@ public class BlossomTreesModule extends ZetaModule {
 	@Config
 	public static boolean dropLeafParticles = true;
 
+	@Config(description = "If true, generate hints for JEI based on the config that shows all possible biomes. These may not be 100% accurate if you have unusual configs")
+	public static boolean generateHints = true;
+
 	public static WoodSet woodSet;
 
 	public static final List<BlossomTree> blossomTrees = new ArrayList<>(5);
+
+	public static Map<Block, BlossomTreeConfig> hintsToMake = new HashMap<>();
 
 	public static class BlossomTree {
 		public String name;
@@ -81,6 +92,12 @@ public class BlossomTreesModule extends ZetaModule {
 		blossomTrees.add(make(event, "orange_blossom", MapColor.TERRACOTTA_ORANGE, orange, ORANGE_BLOSSOM_KEY));
 		blossomTrees.add(make(event, "yellow_blossom", MapColor.COLOR_YELLOW, yellow, YELLOW_BLOSSOM_KEY));
 		blossomTrees.add(make(event, "red_blossom", MapColor.COLOR_RED, red, RED_BLOSSOM_KEY));
+
+		if(this.isEnabled()){
+			for(BlossomTree bt : blossomTrees) {
+				hintsToMake.put(bt.sapling, bt.quarkConfig);
+			}
+		}
 	}
 
 	private BlossomTree make(ZRegister event, String regname, MapColor color, BlossomTreeConfig quarkConfig, ResourceKey<ConfiguredFeature<?, ?>> configuredFeatureKey) {
@@ -126,14 +143,50 @@ public class BlossomTreesModule extends ZetaModule {
 
 	@LoadEvent
 	public void addAdditionalHints(ZGatherHints event) {
-		if(isEnabled()){
-			for(BlossomTree tree : blossomTrees)
-				event.hintItem(tree.sapling);
+		if(isEnabled() && generateHints) {
+			for (Block block : hintsToMake.keySet()) {
+				String s = block.getDescriptionId().replace("block.quark.", "quark.jei.hint.bt_prefix.");
+				Component generated = generateComponentFromConfigAndLang(event.getRegistryAccess(), hintsToMake.get(block), s);
+				if (generated != null) {
+					event.accept(block.asItem(), generated);
+				}
+			}
 		}
 	}
 
 	private static ResourceKey<ConfiguredFeature<?, ?>> registerKey(String name) {
 		return Quark.asResourceKey(Registries.CONFIGURED_FEATURE, name);
+	}
+
+	//copied from BigStoneClusters. ik ik don't repeat yourself but eh
+	public static Component generateComponentFromConfigAndLang(RegistryAccess ra, BlossomTreeConfig config, String langKey){
+		if(config.rarity > 0) {
+			MutableComponent start = Component.empty();
+
+			//start with hint defined by lang keys
+			//this only runs on client so its ok to use this here
+			if(I18n.exists(langKey)){
+				start.append(Component.translatable(langKey));
+			}
+
+			start.append(Component.translatable("quark.jei.hint.blossom_trees"));
+			List<String> biomeKeys = new ArrayList<>();
+			HolderLookup.RegistryLookup<Biome> biomeRegistry = ra.lookupOrThrow(Registries.BIOME);
+			//this iterates through ALL BIOMES, perhaps there is a better way to do this.
+			biomeRegistry.listElements().forEach(holder -> {
+				//Quark.LOG.info("key " + holder.getKey());
+				if (config.biomeConfig.canSpawn(holder)) {
+					biomeKeys.add("biome" + "." + holder.getKey().location().getNamespace() + "." + holder.getKey().location().getPath());
+				}
+			});
+
+			for (String s : biomeKeys) {
+				start.append(Component.translatable(s).append(Component.literal("\n")));
+			}
+
+			return start;
+		}
+		return null;
 	}
 
 }

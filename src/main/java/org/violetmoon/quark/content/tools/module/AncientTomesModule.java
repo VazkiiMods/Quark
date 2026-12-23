@@ -333,7 +333,13 @@ public class AncientTomesModule extends ZetaModule {
 			Player player = event.getPlayer();
 			ItemStack stack = player.getMainHandItem();
 			BlockState state = event.getState();
-			Holder<Enchantment> efficiency = event.getPlayer().level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
+			Holder<Enchantment> efficiency = null;
+			try {
+				event.getPlayer().level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
+			}
+			catch (IllegalStateException e) {
+				return;
+			}
 
 			if(state.is(Blocks.DEEPSLATE)
 					&& EnchantmentHelper.getTagEnchantmentLevel(efficiency, stack) >= 6

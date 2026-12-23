@@ -167,7 +167,6 @@ public class BigStoneClustersModule extends ZetaModule {
 			//start with hint defined by lang keys
 			//this only runs on client so its ok to use this here
 			if(I18n.exists(langKey)){
-				Quark.LOG.info("key exists");
 				start.append(Component.translatable(langKey));
 			}
 

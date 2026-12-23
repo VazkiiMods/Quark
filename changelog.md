@@ -3,9 +3,16 @@ Quark 4.1-491
 Your gift this year is a Quark update.
 
 # Fixes
+- Hopefully fixed #5724: Neoforge 1.21.1 Quark hardcoded enchantment refference breaks Ascended Arcana
+- Fixed #5728: CompressedBlocksModule.burnsForever doesn't do anything
 - Corundum JEI hints no longer show if the module is disabled.
 # Changes
+- New textures for ??? by Sully
 - Hoe Harvesting and Simple Harvest modules now disable themselves if the RightClickHarvest mod is installed
 - Big Stone Clusters module's generated hints option from the last update has been further improved, so that block-specific information is prefixed to the hint before the list of biomes it generates in. In practice this only applies to Myalite's flavor text about its color being dependent on world position.
+- Fixed Ancient Tomes and Pickarang modules crashing if Efficiency is not an enchantment (in case it gets disabled by a datapack). 
+  - There's more instances of this problem for other enchantments across Quark, as a lot of our code generally assumes all vanilla enchantments exist because it predates data-driven enchantments. Let us know if you run into them.
 # Additions
 - Pat The Dogs module now has minimum and maximum allowed distance options (disabled by default)
+- Trumpet Saplings now have generated JEI hints for what biomes their tree can generate in, just like Big Stone Clusters' stones (can be disabled).
+- EveryCompat textures for Pale Oak and Poplar sets by Sully
