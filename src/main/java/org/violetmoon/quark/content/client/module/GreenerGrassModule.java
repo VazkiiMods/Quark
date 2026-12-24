@@ -128,7 +128,7 @@ public class GreenerGrassModule extends ZetaModule {
 			registerGreenerColor(leavesList, () -> affectLeaves);
 		}
 
-		private void registerGreenerColor(Iterable<String> ids, BooleanSupplier condition) {
+		public void registerGreenerColor(Iterable<String> ids, BooleanSupplier condition) {
 			BlockColors colors = Minecraft.getInstance().getBlockColors();
 
 			for(String id : ids) {
