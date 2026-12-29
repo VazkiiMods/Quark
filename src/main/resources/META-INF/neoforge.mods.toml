@@ -44,3 +44,10 @@ file="META-INF/accesstransformer.cfg"
     versionRange="[1.10.34.86,)"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.quark]]
+    modId="obe"
+    type="optional"
+    versionRange="[2.0.0-beta.1,)"
+    ordering="AFTER"
+    side="CLIENT"
