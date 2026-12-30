@@ -1,5 +1,6 @@
 package org.violetmoon.quark.base;
 
+import net.neoforged.fml.ModList;
 import org.violetmoon.quark.integration.lootr.client.ClientLootrIntegration;
 import org.violetmoon.quark.integration.lootr.client.IClientLootrIntegration;
 import org.violetmoon.quark.integration.obe.QuarkOBEIntegration;
@@ -14,7 +15,11 @@ public class QuarkClient {
 			throw new IllegalAccessError("SOMEONE LOADED QuarkClient ON THE SERVER!!!! DON'T DO THAT!!!!!!");
 		}
 
-		if(Quark.ZETA.isModLoaded("obe")) {
+		boolean oldObe = ModList.get().getModContainerById("obe")
+				.map(c -> c.getModInfo().getVersion().getMajorVersion() < 2)
+				.orElse(false);
+
+		if(Quark.ZETA.isModLoaded("obe") && oldObe) {
 			QuarkOBEIntegration.init();
 		}
 	}
