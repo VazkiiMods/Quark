@@ -1,9 +1,10 @@
 Quark 4.1-492
 
-Your gift this year is a Quark update.
+Hotfix for latest Optimized Block Entities.
 
 # Fixes
-
+Fixed #5733: Crash with OBE 2.0.0 due to removed methods (thanks mollthecoder)
 # Changes
-
+- None
 # Additions
+- None
