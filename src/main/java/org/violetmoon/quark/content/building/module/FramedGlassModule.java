@@ -5,6 +5,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import org.violetmoon.quark.content.building.block.StainedFramedGlassBlock;
+import org.violetmoon.quark.content.building.block.StainedInheritedPaneBlock;
 import org.violetmoon.zeta.block.IZetaBlock;
 import org.violetmoon.zeta.block.ZetaGlassBlock;
 import org.violetmoon.zeta.block.ZetaInheritedPaneBlock;
@@ -50,7 +52,7 @@ public class FramedGlassModule extends ZetaModule {
 
         CreativeTabManager.startChain(CreativeModeTabs.BUILDING_BLOCKS, false, false, Blocks.PINK_STAINED_GLASS);
         for(DyeColor dye : MiscUtil.CREATIVE_COLOR_ORDER){
-			Block block = new ZetaGlassBlock(dye.getName() + "_framed_glass", this, true, props).setCreativeTab(CreativeModeTabs.COLORED_BLOCKS, Blocks.PINK_STAINED_GLASS, false);
+			Block block = new StainedFramedGlassBlock(dye, this, props).setCreativeTab(CreativeModeTabs.COLORED_BLOCKS, Blocks.PINK_STAINED_GLASS, false);
 			blockMap.put(dye, (IZetaBlock) block);
 			glassBlocks.add((Block) blockMap.get(dye));
             stainedFramedGlass.add(block);
@@ -59,7 +61,7 @@ public class FramedGlassModule extends ZetaModule {
 
         CreativeTabManager.startChain(CreativeModeTabs.BUILDING_BLOCKS, false, false, Blocks.PINK_STAINED_GLASS_PANE);
         for(DyeColor dye : MiscUtil.CREATIVE_COLOR_ORDER){
-			Block block = new ZetaInheritedPaneBlock(blockMap.get(dye)).setCreativeTab(CreativeModeTabs.COLORED_BLOCKS, Blocks.PINK_STAINED_GLASS_PANE, false);
+			Block block = new StainedInheritedPaneBlock(blockMap.get(dye), dye).setCreativeTab(CreativeModeTabs.COLORED_BLOCKS, Blocks.PINK_STAINED_GLASS_PANE, false);
 			paneMap.put(dye, (IZetaBlock) block);
 			glassBlocks.add(block);
             stainedFramedGlassPanes.add(block);
